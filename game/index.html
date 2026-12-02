@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUTATE — the word-mutation lab</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="lab">
+  <header class="topbar">
+    <div class="brand">
+      <span class="flask" aria-hidden="true">⚗</span>
+      <span class="brand-name">MUTATE</span>
+      <span class="brand-sub">the word-mutation lab</span>
+    </div>
+    <div class="hud">
+      <div class="hud-chip"><span class="hud-label">SCORE</span><span id="score" class="hud-value">0</span></div>
+      <div class="hud-chip"><span class="hud-label">CHAIN</span><span id="chainCount" class="hud-value">0 / 10</span></div>
+      <div class="hud-chip"><span class="hud-label">TIME</span><span id="clock" class="hud-value">1:30</span></div>
+      <div class="hud-chip strikes" title="Three bad mutations end the experiment"><span class="hud-label">STRIKES</span><span id="strikes" class="hud-value">— — —</span></div>
+    </div>
+  </header>
+
+  <div class="timer-track" aria-hidden="true"><div id="timerBar" class="timer-bar"></div></div>
+
+  <!-- HOW TO PLAY / START SCREEN -->
+  <section id="howto" class="panel howto">
+    <h1>Grow a word, one mutation at a time.</h1>
+    <p class="tagline">You are the lab's word scientist. Take the seed word and <strong>mutate</strong> it —
+    change, add or remove <strong>exactly one letter</strong> — to grow a living chain of real words.</p>
+
+    <div class="twist">
+      <div class="twist-label">THE TWIST — MUTATION, NOT GUESSING</div>
+      <p>There is no secret word to find. The word itself is the creature: every move rewrites it by
+      a single letter, and the chain you grow is the game. A long chain of clever mutations beats a
+      lucky guess — and <span class="volatile-word">volatile letters</span> are worth double.</p>
+      <div class="demo-chain" aria-hidden="true">
+        <span class="tile">P</span><span class="tile">L</span><span class="tile">A</span><span class="tile">N</span><span class="tile">T</span>
+        <span class="arrow">→</span>
+        <span class="tile">P</span><span class="tile">L</span><span class="tile">A</span><span class="tile">N</span><span class="tile changed">K</span>
+        <span class="arrow">→</span>
+        <span class="tile changed">F</span><span class="tile">L</span><span class="tile">A</span><span class="tile">N</span><span class="tile">K</span>
+      </div>
+      <p class="demo-caption">PLANT → PLANK → FLANK: one letter changes each step.</p>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule">
+        <div class="rule-title">RULES</div>
+        <ul>
+          <li>Each move changes <strong>exactly one letter</strong>: swap one, add one, or drop one.</li>
+          <li>Your word must be a <strong>real English word</strong> in the lab dictionary.</li>
+          <li>No word may appear <strong>twice</strong> in your chain.</li>
+          <li>Grow <strong>10 mutations</strong> before the 90-second timer runs out.</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <div class="rule-title">SCORING</div>
+        <ul>
+          <li>Points come from the letter you changed — rarer letters pay more.</li>
+          <li><span class="volatile-word">Volatile letters</span> (shown each game) pay <strong>double</strong>.</li>
+          <li>Longer words pay a length bonus; long chains pay a streak bonus.</li>
+          <li>Three invalid mutations = <strong>three strikes</strong>, experiment over.</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <div class="rule-title">CONTROLS</div>
+        <ul>
+          <li><strong>Type</strong> your mutated word, then press <strong>Enter</strong> or click <strong>Mutate</strong>.</li>
+          <li><strong>Backspace</strong> edits, <strong>Esc</strong> clears the input.</li>
+          <li>Mouse works everywhere — buttons are clickable.</li>
+          <li><strong>R</strong> restarts after the game ends.</li>
+        </ul>
+      </div>
+    </div>
+
+    <button id="startBtn" class="big-btn" type="button">▶&nbsp; Start experimenting</button>
+    <p class="foot-note">A new seed word and new volatile letters every game. No install, no network — just you and the letters.</p>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section id="play" class="panel play" hidden>
+    <div class="volatile-banner">Volatile letters this game:
+      <span id="volatileLetters"></span>
+      <span class="volatile-hint">— use one and its points double</span>
+    </div>
+
+    <div class="word-stage">
+      <div class="stage-label">CURRENT WORD</div>
+      <div id="wordTiles" class="tiles" aria-live="polite"></div>
+      <div id="wordHint" class="word-hint"></div>
+    </div>
+
+    <form id="mutateForm" class="mutate-row" autocomplete="off">
+      <label class="sr-only" for="guessInput">Your mutated word</label>
+      <input id="guessInput" type="text" maxlength="8" placeholder="type your mutation…" autocapitalize="characters" spellcheck="false">
+      <button id="mutateBtn" class="mutate-btn" type="submit">MUTATE</button>
+      <button id="hintBtn" class="ghost-btn" type="button" title="Show one legal mutation (costs 5 points)">Hint −5</button>
+    </form>
+
+    <div id="feedback" class="feedback" aria-live="polite">Mutate the word above by exactly one letter.</div>
+
+    <div class="chain-box">
+      <div class="chain-title">YOUR CHAIN <span id="chainGoal"></span></div>
+      <ol id="chainList" class="chain-list"></ol>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="end" class="panel end" hidden>
+    <h2 id="endTitle">Experiment complete</h2>
+    <p id="endLine" class="end-line"></p>
+    <div class="score-big"><span id="finalScore">0</span><span class="score-big-label">points</span></div>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-value" id="statChain">0</span><span class="stat-label">mutations</span></div>
+      <div class="stat"><span class="stat-value" id="statBest">—</span><span class="stat-label">best mutation</span></div>
+      <div class="stat"><span class="stat-value" id="statLongest">—</span><span class="stat-label">longest word</span></div>
+      <div class="stat"><span class="stat-value" id="statVolatile">0</span><span class="stat-label">volatile hits</span></div>
+    </div>
+    <div class="chain-box">
+      <div class="chain-title">THE CHAIN YOU GREW</div>
+      <ol id="finalChain" class="chain-list"></ol>
+    </div>
+    <button id="againBtn" class="big-btn" type="button">↻&nbsp; Run it again (R)</button>
+  </section>
+</div>
+
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
